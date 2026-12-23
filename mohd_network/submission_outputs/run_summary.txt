@@ -1,0 +1,10 @@
+MOHD_NETWORK PIPELINE RUN SUMMARY
+================================
+Dataset folder : C:\Users\USER\Desktop\AquaGuard\data\raw
+Output folder  : C:\Users\USER\Desktop\AquaGuard\mohd_network\submission_outputs
+Junctions=782, Pipes=905, Reservoirs=2, Tanks=1, Pumps=1, Valves=3
+Unified leak rows : 37
+2018 hourly rows  : 8760 | 2019 hourly rows : 8760
+Flagged 2019 hours: 4870 / 8760
+Share of 2019 hours with a real leak: 1.0000 (at 1.0, precision is always 1.0 and says nothing about the detector)
+2019 Metrics      -> Precision=1.0000, Recall=0.5559, F1=0.7146

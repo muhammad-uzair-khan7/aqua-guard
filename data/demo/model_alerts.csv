@@ -1,0 +1,5 @@
+alert_id,detected_at,sensor_id,pipe_id,zone,anomaly_score,severity,estimated_loss_lps,model_name,summary
+ALT-901,2026-12-07 17:02:04,n105,p257,Area A,0.94,Critical,4.8,Placeholder-Threshold-v0,Sharp pressure drop (-5.8 mH2O) paired with elevated PUMP_1 outflow.
+ALT-902,2026-12-07 12:02:04,n215,p461,Area B,0.82,High,2.3,Placeholder-Threshold-v0,Sustained nocturnal baseline drift detected over 24 hours.
+ALT-903,2026-12-07 06:02:04,n54,p31,Area A,0.67,Moderate,1.1,Placeholder-Threshold-v0,Transient pressure oscillation during morning peak transition.
+ALT-904,2026-12-07 00:02:04,n342,p628,Area C,0.49,Low,0.4,Placeholder-Threshold-v0,Minor residual deviation below critical hydraulic threshold.

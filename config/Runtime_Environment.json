@@ -1,0 +1,12 @@
+{
+  "python_version": "3.13.18",
+  "development_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "dependencies": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "scipy": "1.16.3"
+  }
+}

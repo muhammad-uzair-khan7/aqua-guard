@@ -1,1 +1,10 @@
 .venv/
+__pycache__/
+.pytest_cache/
+# Private settings (passwords and phone numbers)
+.env
+# Large or generated files
+data/raw/
+data/processed/
+data/live/*.csv
+_original_backup_*.zip

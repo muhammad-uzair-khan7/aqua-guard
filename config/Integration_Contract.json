@@ -1,0 +1,115 @@
+{
+  "project": "AquaGuard",
+  "module": "Hybrid Leakage Risk Engine",
+  "entry_point": "src/integration.py",
+  "class": "AquaGuardPipeline",
+  "method": "run",
+  "input": {
+    "format": "pandas DataFrame",
+    "timestamp_column": "Timestamp",
+    "sensor_columns": [
+      "pressures_n1",
+      "pressures_n4",
+      "pressures_n31",
+      "pressures_n54",
+      "pressures_n105",
+      "pressures_n114",
+      "pressures_n163",
+      "pressures_n188",
+      "pressures_n215",
+      "pressures_n229",
+      "pressures_n288",
+      "pressures_n296",
+      "pressures_n332",
+      "pressures_n342",
+      "pressures_n410",
+      "pressures_n415",
+      "pressures_n429",
+      "pressures_n458",
+      "pressures_n469",
+      "pressures_n495",
+      "pressures_n506",
+      "pressures_n516",
+      "pressures_n519",
+      "pressures_n549",
+      "pressures_n613",
+      "pressures_n636",
+      "pressures_n644",
+      "pressures_n679",
+      "pressures_n722",
+      "pressures_n726",
+      "pressures_n740",
+      "pressures_n752",
+      "pressures_n769",
+      "flows_p227",
+      "flows_p235",
+      "flows_PUMP_1",
+      "levels_T1"
+    ],
+    "minimum_observations": 13,
+    "sampling_interval_minutes": 5,
+    "missing_values_allowed": false,
+    "ground_truth_required": false
+  },
+  "output": {
+    "summary": "Dictionary",
+    "observations": [
+      "Timestamp",
+      "Raw_Probability",
+      "Elevated_Leakage_Probability",
+      "Predicted_Leakage_Magnitude",
+      "Elevated_Leakage_Flag",
+      "Normalized_Magnitude",
+      "Classification_Contribution",
+      "Regression_Contribution",
+      "Risk_Score",
+      "Risk_Level",
+      "Alert_Flag",
+      "Consecutive_Alert_Count",
+      "Persistent_Alert"
+    ],
+    "incidents": [
+      "Incident_ID",
+      "Start_Time",
+      "Confirmation_Time",
+      "End_Time",
+      "Observation_Count",
+      "Duration_Minutes",
+      "Maximum_Risk",
+      "Mean_Risk",
+      "Maximum_Predicted_Magnitude",
+      "Status"
+    ]
+  },
+  "team_interfaces": {
+    "Uzair": {
+      "module": "Anomaly Detection",
+      "join_key": "Timestamp",
+      "status": "Awaiting integration"
+    },
+    "Joozer": {
+      "module": "Hydraulic Analysis",
+      "expected_output": "Ranked suspicious pipes or areas",
+      "join_key": "Timestamp",
+      "status": "Awaiting integration"
+    },
+    "Shafique": {
+      "module": "Streamlit Application",
+      "consume": [
+        "summary",
+        "observations",
+        "incidents"
+      ],
+      "status": "Interface prepared"
+    }
+  },
+  "limitations": [
+    "Independent 2019 testing pending",
+    "Risk weights are provisional",
+    "Network-wide leakage estimation",
+    "Pipe localization requires hydraulic module",
+    "No confirmed physical leak guarantee",
+    "Not a future leakage forecasting model",
+    "Incident persistence requires continuous history"
+  ]
+}

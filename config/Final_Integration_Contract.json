@@ -1,0 +1,149 @@
+{
+    "project": "AquaGuard",
+    "package_version": "1.1",
+    "interface_status": "ML interface implemented; team integration pending",
+    "input_schema": {
+        "format": "pandas.DataFrame",
+        "timestamp_column": "Timestamp",
+        "sampling_interval_minutes": 5,
+        "sensor_columns": [
+            "pressures_n1",
+            "pressures_n4",
+            "pressures_n31",
+            "pressures_n54",
+            "pressures_n105",
+            "pressures_n114",
+            "pressures_n163",
+            "pressures_n188",
+            "pressures_n215",
+            "pressures_n229",
+            "pressures_n288",
+            "pressures_n296",
+            "pressures_n332",
+            "pressures_n342",
+            "pressures_n410",
+            "pressures_n415",
+            "pressures_n429",
+            "pressures_n458",
+            "pressures_n469",
+            "pressures_n495",
+            "pressures_n506",
+            "pressures_n516",
+            "pressures_n519",
+            "pressures_n549",
+            "pressures_n613",
+            "pressures_n636",
+            "pressures_n644",
+            "pressures_n679",
+            "pressures_n722",
+            "pressures_n726",
+            "pressures_n740",
+            "pressures_n752",
+            "pressures_n769",
+            "flows_p227",
+            "flows_p235",
+            "flows_PUMP_1",
+            "levels_T1"
+        ],
+        "sensor_count": 37,
+        "minimum_feature_warmup_rows": 12,
+        "minimum_input_rows_for_one_prediction": 13,
+        "full_history_batch_parity_verified": true,
+        "short_window_parity_verified": false,
+        "requirements": [
+            "Chronologically ordered readings",
+            "Consecutive five-minute timestamps",
+            "No duplicate timestamps",
+            "Numeric finite sensor measurements",
+            "No ground-truth leakage columns"
+        ]
+    },
+    "ml_module": {
+        "entry_point": "src/integration.py",
+        "class": "AquaGuardPipeline",
+        "method": "run(sensor_frame)",
+        "return_type": "dict",
+        "return_keys": [
+            "summary",
+            "observations",
+            "incidents"
+        ],
+        "observation_columns": [
+            "Timestamp",
+            "Raw_Probability",
+            "Elevated_Leakage_Probability",
+            "Predicted_Leakage_Magnitude",
+            "Elevated_Leakage_Flag",
+            "Normalized_Magnitude",
+            "Classification_Contribution",
+            "Regression_Contribution",
+            "Risk_Score",
+            "Risk_Level",
+            "Alert_Flag",
+            "Consecutive_Alert_Count",
+            "Persistent_Alert"
+        ],
+        "incident_columns": [
+            "Incident_ID",
+            "Start_Time",
+            "Confirmation_Time",
+            "End_Time",
+            "Observation_Count",
+            "Duration_Minutes",
+            "Maximum_Risk",
+            "Mean_Risk",
+            "Maximum_Predicted_Magnitude",
+            "Status"
+        ],
+        "ground_truth_required_for_inference": false
+    },
+    "team_interfaces": {
+        "Uzair": {
+            "role": "ML Lead",
+            "module": "Anomaly detection",
+            "proposed_outputs": [
+                "Timestamp",
+                "Anomaly_Score",
+                "Anomaly_Flag"
+            ],
+            "join_key": "Timestamp",
+            "status": "Pending agreement and testing"
+        },
+        "Joozer": {
+            "role": "Network and Hydraulic Engineer",
+            "module": "Hydraulic candidate ranking",
+            "proposed_outputs": [
+                "Timestamp",
+                "Candidate_Pipe_ID",
+                "Candidate_Node_ID",
+                "Hydraulic_Risk_Score",
+                "Candidate_Rank"
+            ],
+            "status": "Pending agreement and testing",
+            "warning": "Candidate ranking is not confirmed physical leak localization."
+        },
+        "Shafique": {
+            "role": "Application and Incident Management",
+            "module": "Streamlit dashboard",
+            "expected_ml_inputs": [
+                "summary",
+                "observations",
+                "incidents"
+            ],
+            "proposed_incident_statuses": [
+                "Pending",
+                "Under Investigation",
+                "In Progress",
+                "Resolved"
+            ],
+            "status": "Pending integration"
+        }
+    },
+    "interpretation": {
+        "Elevated_Leakage_Probability": "Estimated probability of network leakage magnitude reaching the frozen threshold.",
+        "Predicted_Leakage_Magnitude": "Random Forest estimate with documented independent underestimation.",
+        "Risk_Score": "Heuristic prioritization index from 0 to 100.",
+        "Persistent_Alert": "Alert condition meeting the configured persistence requirement.",
+        "Incident": "Generated alert group, not a confirmed independent physical leak."
+    }
+}

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquaguard · L-TOWN Network Monitor</title>
+  <style>
+    :root {
+      --bg-outer: #0d131d;
+      --bg-canvas: #131b29;
+      --card: #1a2436;
+      --card-hover: #202d42;
+      --inset: #111824;
+      --border: rgba(148, 175, 212, 0.14);
+      --border-hover: rgba(103, 212, 232, 0.42);
+      --text-main: #edf3fa;
+      --text-muted: #8fa3bf;
+      --teal: #57c7d4;
+      --teal-soft: rgba(87, 199, 212, 0.14);
+      --mint: #5cd6a5;
+      --mint-soft: rgba(92, 214, 165, 0.14);
+      --amber: #f2b866;
+      --amber-soft: rgba(242, 184, 102, 0.15);
+      --rose: #f07d8c;
+      --rose-soft: rgba(240, 125, 140, 0.16);
+      --shadow-soft: 0 12px 30px rgba(4, 8, 16, 0.42);
+      --shadow-hover: 0 18px 36px rgba(4, 10, 22, 0.58);
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1a263b 0%, var(--bg-outer) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 20px 36px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(22, 31, 47, 0.94) 0%, rgba(16, 23, 36, 0.97) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 28px 65px rgba(2, 6, 14, 0.65);
+      padding: 22px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: shellFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(87, 199, 212, 0.25), rgba(92, 214, 165, 0.18));
+      border: 1px solid rgba(87, 199, 212, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--teal);
+      box-shadow: 0 6px 16px rgba(87, 199, 212, 0.16);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      border: 1px solid rgba(92, 214, 165, 0.28);
+      color: var(--mint);
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: all 0.28s ease;
+    }
+
+    .status-pill.alert-mode {
+      background: var(--rose-soft);
+      border-color: rgba(240, 125, 140, 0.35);
+      color: var(--rose);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .soft-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(26, 36, 54, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5, 10, 20, 0.28);
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .soft-btn:hover {
+      background: #23324b;
+      border-color: var(--border-hover);
+      color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(87, 199, 212, 0.16);
+    }
+
+    .soft-btn.active-btn {
+      background: var(--teal-soft);
+      border-color: rgba(87, 199, 212, 0.45);
+      color: var(--teal);
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    /* KPI Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      animation: cardRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .kpi-badge-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+
+    .kpi-num {
+      font-size: 1.62rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+    }
+
+    .kpi-pill {
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(148, 175, 212, 0.09);
+      color: var(--text-muted);
+    }
+
+    .kpi-pill.mint {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    /* Middle Visual Grid */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .visual-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+      animation: cardRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .panel:hover {
+      border-color: rgba(148, 175, 212, 0.26);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .canvas-frame {
+      position: relative;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    /* Hydraulic Schematic SVG & Animations */
+    svg#ltownSchematic {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    .pipe-casing {
+      fill: none;
+      stroke: #22324a;
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pipe-water {
+      fill: none;
+      stroke: #3aa9c9;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 12 10;
+      animation: waterStream 1.6s linear infinite;
+    }
+
+    .pipe-water.slow {
+      animation-duration: 2.3s;
+      stroke: #49b8d4;
+    }
+
+    .pipe-alert {
+      fill: none;
+      stroke: var(--rose);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 10 8;
+      animation: waterStream 1.05s linear infinite;
+    }
+
+    .tank-water-wave {
+      animation: tankSlosh 3.4s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .hotspot-halo {
+      fill: rgba(240, 125, 140, 0.22);
+      animation: haloBreath 2.3s ease-in-out infinite;
+    }
+
+    .hotspot-ring {
+      fill: none;
+      stroke: var(--rose);
+      stroke-width: 1.8;
+      animation: haloExpand 2.3s ease-out infinite;
+    }
+
+    .valve-node {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .valve-node:hover {
+      filter: brightness(1.18);
+    }
+
+    .floating-legend {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      background: rgba(22, 31, 47, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .floating-legend.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .legend-title {
+      color: var(--text-main);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* Telemetry Chart */
+    canvas#anomalyChart {
+      width: 100%;
+      height: 270px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(24, 34, 52, 0.96);
+      border: 1px solid rgba(240, 125, 140, 0.45);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.75rem;
+      color: var(--text-main);
+      box-shadow: 0 10px 24px rgba(3, 8, 18, 0.5);
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Table Section */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .soft-input, .soft-select {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .soft-input:hover, .soft-select:hover {
+      border-color: rgba(87, 199, 212, 0.35);
+      background: #151e2e;
+    }
+
+    .soft-input:focus, .soft-select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(87, 199, 212, 0.14);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      max-height: 310px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--inset);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #182234;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    tbody tr {
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(87, 199, 212, 0.08);
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(148, 175, 212, 0.07);
+      color: var(--text-main);
+    }
+
+    .id-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(87, 199, 212, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(87, 199, 212, 0.26);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    tbody tr:hover .id-pill {
+      background: rgba(87, 199, 212, 0.24);
+    }
+
+    .id-pill.y2019 {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: rgba(240, 125, 140, 0.3);
+    }
+
+    /* Keyframes */
+    @keyframes waterStream {
+      to { stroke-dashoffset: -44; }
+    }
+
+    @keyframes tankSlosh {
+      0% { transform: translateY(0px) scaleY(1); }
+      100% { transform: translateY(3px) scaleY(0.95); }
+    }
+
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.22); opacity: 0.45; }
+    }
+
+    @keyframes haloExpand {
+      0% { r: 8; opacity: 0.9; }
+      100% { r: 28; opacity: 0; }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+
+    @keyframes shellFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <span class="brand-title">Aquaguard &middot; L-TOWN</span>
+        <div class="status-pill" id="healthPill">
+          <span class="status-dot"></span>
+          <span id="healthText">Network Health: 92% &middot; Stable</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="soft-btn" title="Load leak_events_unified.csv">
+          <span>Load Leaks CSV</span>
+          <input type="file" id="leaksFileInput" accept=".csv" hidden />
+        </label>
+        <label class="soft-btn" title="Load predictions_2019.csv">
+          <span>Load Predictions CSV</span>
+          <input type="file" id="predsFileInput" accept=".csv" hidden />
+        </label>
+        <button class="soft-btn" id="toggleAlertBtn">Highlight DMA-C Leak</button>
+        <div class="user-chip">mohd_network</div>
+      </div>
+    </header>
+
+    <!-- 4 KPI Cards -->
+    <section class="kpi-row">
+      <div class="kpi-card" style="animation-delay: 0.04s">
+        <div class="kpi-head">
+          <span class="kpi-badge-icon" style="background: var(--teal-soft); color: var(--teal);">&#9672;</span>
+          <span>Network Assets</span>
+        </div>
+        <div class="kpi-num"><span class="counter" data-target="782">0</span> Junctions</div>
+        <span class="kpi-pill">905 Pipes &middot; 3 PRVs</span>
+      </div>
+
+      <div class="kpi-card" style="animation-delay: 0.1s">
+        <div class="kpi-head">
+          <span class="kpi-badge-icon" style="background: rgba(129, 140, 248, 0.16); color: #93a5fd;">&#9711;</span>
+          <span>Unified Leak Events</span>
+        </div>
+        <div class="kpi-num"><span class="counter" id="leakCounter" data-target="14">0</span> Distinct Events</div>
+        <span class="kpi-pill">2018&ndash;2019 Cleaned</span>
+      </div>
+
+      <div class="kpi-card" style="animation-delay: 0.16s">
+        <div class="kpi-head">
+          <span class="kpi-badge-icon" style="background: var(--rose-soft); color: var(--rose);">&#9888;</span>
+          <span>Flagged Anomalies</span>
+        </div>
+        <div class="kpi-num"><span class="counter" id="flaggedCounter" data-target="4792">0</span> Hours</div>
+        <span class="kpi-pill">54.7% Recall</span>
+      </div>
+
+      <div class="kpi-card" style="animation-delay: 0.22s">
+        <div class="kpi-head">
+          <span class="kpi-badge-icon" style="background: var(--mint-soft); color: var(--mint);">&#9678;</span>
+          <span>Baseline F1-Score</span>
+        </div>
+        <div class="kpi-num"><span class="counter" data-target="0.707" data-decimals="3">0.000</span></div>
+        <span class="kpi-pill mint">Precision 1.000</span>
+      </div>
+    </section>
+
+    <!-- Hydraulic Schematic + 2019 Anomaly Timeline -->
+    <section class="visual-grid">
+      <!-- Left: Pipes & Tank Animation -->
+      <div class="panel" style="animation-delay: 0.26s">
+        <div class="panel-header">
+          <h2 class="panel-title">L-TOWN Hydraulic Schematic</h2>
+          <button class="soft-btn active-btn" id="legendToggleBtn">Legend</button>
+        </div>
+
+        <div class="canvas-frame">
+          <svg id="ltownSchematic" viewBox="0 0 560 270" aria-label="L-TOWN Hydraulic Network Diagram">
+            <defs>
+              <linearGradient id="tankWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#57c7d4" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#256f91" stop-opacity="0.92" />
+              </linearGradient>
+              <clipPath id="tankClip">
+                <circle cx="445" cy="64" r="24" />
+              </clipPath>
+            </defs>
+
+            <!-- Pipe Outer Casings -->
+            <path d="M 62 72 L 155 72 L 155 150 L 315 150 L 315 64 L 420 64" class="pipe-casing" />
+            <path d="M 155 72 L 265 72 L 265 150" class="pipe-casing" />
+            <path d="M 62 195 L 155 195 L 155 150" class="pipe-casing" />
+            <path d="M 265 150 L 445 150 L 445 225" class="pipe-casing" />
+            <path d="M 265 150 L 265 215 L 445 215" class="pipe-casing" />
+
+            <!-- Animated Water Streams -->
+            <path d="M 62 72 L 155 72 L 155 150 L 315 150 L 315 64 L 420 64" class="pipe-water" />
+            <path d="M 155 72 L 265 72 L 265 150" class="pipe-water slow" />
+            <path d="M 62 195 L 155 195 L 155 150" class="pipe-water slow" />
+            <path id="dmaPipeFlow" d="M 265 150 L 445 150" class="pipe-alert" />
+            <path d="M 445 150 L 445 225" class="pipe-water" />
+            <path d="M 265 150 L 265 215 L 445 215" class="pipe-water slow" />
+
+            <!-- Reservoir R1 & R2 -->
+            <rect x="26" y="54" width="38" height="36" rx="10" fill="#18273d" stroke="#57c7d4" stroke-width="1.8" />
+            <text x="45" y="76" fill="#edf3fa" font-size="11" font-weight="600" text-anchor="middle">R1</text>
+
+            <rect x="26" y="177" width="38" height="36" rx="10" fill="#18273d" stroke="#57c7d4" stroke-width="1.8" />
+            <text x="45" y="199" fill="#edf3fa" font-size="11" font-weight="600" text-anchor="middle">R2</text>
+
+            <!-- Elevated Water Tank with Animated Water Level -->
+            <circle cx="445" cy="64" r="27" fill="#152236" stroke="#57c7d4" stroke-width="2" />
+            <g clip-path="url(#tankClip)">
+              <rect class="tank-water-wave" x="416" y="58" width="58" height="36" fill="url(#tankWaterGrad)" />
+              <path class="tank-water-wave" d="M 416 58 Q 431 53 445 58 T 474 58 L 474 64 L 416 64 Z" fill="#7be0eb" fill-opacity="0.55" />
+            </g>
+            <text x="445" y="106" fill="#8fa3bf" font-size="10.5" font-weight="600" text-anchor="middle">Tank T1</text>
+
+            <!-- PRV Valves (Amber Bowtie Symbols) -->
+            <g class="valve-node" transform="translate(155, 112)">
+              <polygon points="-8,-6 8,6 8,-6 -8,6" fill="#f2b866" stroke="#131b29" stroke-width="1.2" />
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+              <line x1="-5" y1="-11" x2="5" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+            </g>
+
+            <g class="valve-node" transform="translate(265, 72)">
+              <polygon points="-8,-6 8,6 8,-6 -8,6" fill="#f2b866" stroke="#131b29" stroke-width="1.2" />
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+              <line x1="-5" y1="-11" x2="5" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+            </g>
+
+            <g class="valve-node" transform="translate(242, 150)">
+              <polygon points="-8,-6 8,6 8,-6 -8,6" fill="#f2b866" stroke="#131b29" stroke-width="1.2" />
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+              <line x1="-5" y1="-11" x2="5" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+            </g>
+
+            <g class="valve-node" transform="translate(445, 185)">
+              <polygon points="-8,-6 8,6 8,-6 -8,6" fill="#f2b866" stroke="#131b29" stroke-width="1.2" />
+              <line x1="0" y1="0" x2="0" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+              <line x1="-5" y1="-11" x2="5" y2="-11" stroke="#f2b866" stroke-width="1.8" />
+            </g>
+
+            <!-- DMA-C Soft Rose Leak Hotspot -->
+            <g id="dmaHotspotGroup" transform="translate(342, 150)">
+              <circle r="22" class="hotspot-halo" />
+              <circle r="10" class="hotspot-ring" />
+              <circle r="6.5" fill="#f07d8c" />
+              <rect x="14" y="-22" width="54" height="20" rx="7" fill="#1e2a3f" stroke="rgba(240, 125, 140, 0.45)" stroke-width="1.2" />
+              <text x="41" y="-9" fill="#edf3fa" font-size="10" font-weight="600" text-anchor="middle">DMA-C</text>
+            </g>
+          </svg>
+
+          <div class="floating-legend" id="schematicLegend">
+            <div class="legend-title">Legends</div>
+            <div class="legend-row"><span class="swatch" style="background: var(--amber)"></span>Valve / Amber PRV</div>
+            <div class="legend-row"><span class="swatch" style="background: var(--teal)"></span>Water Reservoir &amp; Tank</div>
+            <div class="legend-row"><span class="swatch" style="background: var(--rose)"></span>Soft Leak Alert (DMA-C)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Smooth Wave Anomaly Timeline -->
+      <div class="panel" style="animation-delay: 0.32s">
+        <div class="panel-header">
+          <h2 class="panel-title">2019 Anomaly &amp; Telemetry Timeline</h2>
+          <div class="table-controls">
+            <button class="soft-btn active-btn" id="viewMonthlyBtn">Monthly View</button>
+            <button class="soft-btn" id="viewHourlyBtn">2019 Sample</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="anomalyChart"></canvas>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom: Unified Leak Events Log Table -->
+    <section class="panel" style="animation-delay: 0.38s">
+      <div class="panel-header">
+        <h2 class="panel-title">Unified Leak Events Log (leak_events_unified.csv)</h2>
+        <div class="table-controls">
+          <input type="text" class="soft-input" id="searchBox" placeholder="Search ID, location, or file..." />
+          <select class="soft-select" id="yearSelect">
+            <option value="ALL">All Years</option>
+            <option value="2018">2018 Events</option>
+            <option value="2019">2019 Events</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Leak ID</th>
+              <th>Location</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Source File</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Real unified leak events from mohd_network/submission_outputs/leak_events_unified.csv
+    let leakRows = [
+      { year: "2018", leak_id: "2018_LEAK_000", location_id: "UNKNOWN", start_time: "2018-01-15 00:05:00", end_time: "2018-01-31 03:40:00", source_file: "2018_Leakages.csv" },
+      { year: "2018", leak_id: "2018_LEAK_001", location_id: "UNKNOWN", start_time: "2018-01-31 19:20:00", end_time: "2018-06-29 01:30:00", source_file: "2018_Leakages.csv" },
+      { year: "2018", leak_id: "2018_TXT_005", location_id: "REPORT_LINE_5", start_time: "2018-02-10 09:20:00", end_time: "2018-02-10 15:20:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_006", location_id: "REPORT_LINE_6", start_time: "2018-03-23 10:25:00", end_time: "2018-03-23 16:25:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_004", location_id: "REPORT_LINE_4", start_time: "2018-04-02 11:40:00", end_time: "2018-04-02 17:40:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_007", location_id: "REPORT_LINE_7", start_time: "2018-05-29 21:20:00", end_time: "2018-05-30 03:20:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_008", location_id: "REPORT_LINE_8", start_time: "2018-06-02 06:05:00", end_time: "2018-06-02 12:05:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_009", location_id: "REPORT_LINE_9", start_time: "2018-06-12 03:00:00", end_time: "2018-06-12 09:00:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_LEAK_002", location_id: "UNKNOWN", start_time: "2018-07-07 06:10:00", end_time: "2018-12-31 23:55:00", source_file: "2018_Leakages.csv" },
+      { year: "2018", leak_id: "2018_TXT_010", location_id: "REPORT_LINE_10", start_time: "2018-08-12 17:30:00", end_time: "2018-08-12 23:30:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_011", location_id: "REPORT_LINE_11", start_time: "2018-09-01 17:10:00", end_time: "2018-09-01 23:10:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_012", location_id: "REPORT_LINE_12", start_time: "2018-10-23 13:35:00", end_time: "2018-10-23 19:35:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2018", leak_id: "2018_TXT_013", location_id: "REPORT_LINE_13", start_time: "2018-11-08 20:25:00", end_time: "2018-11-09 02:25:00", source_file: "2018_Fixed_Leakages_Report.txt" },
+      { year: "2019", leak_id: "2019_LEAK_000", location_id: "UNKNOWN", start_time: "2019-01-01 00:00:00", end_time: "2019-12-31 23:55:00", source_file: "2019 leakages.xlsx" }
+    ];
+
+    const monthlySeries = [
+      { label: "Jan", value: 260, score: 0.0213, flagged: false },
+      { label: "Feb", value: 345, score: 0.0289, flagged: false },
+      { label: "Mar", value: 255, score: 0.0195, flagged: true },
+      { label: "Apr", value: 390, score: 0.0341, flagged: false },
+      { label: "May", value: 525, score: 0.0488, flagged: true },
+      { label: "Jul", value: 385, score: 0.0312, flagged: false },
+      { label: "Aug", value: 340, score: 0.0274, flagged: false },
+      { label: "Sep", value: 650, score: 0.0642, flagged: true },
+      { label: "Oct", value: 505, score: 0.0439, flagged: false },
+      { label: "Nov", value: 470, score: 0.0402, flagged: false },
+      { label: "Dec", value: 595, score: 0.0561, flagged: true },
+      { label: "Jan '20", value: 730, score: 0.0684, flagged: false }
+    ];
+
+    const hourlySampleSeries = [
+      { label: "00:00", value: 520, score: 0.0213, flagged: true },
+      { label: "02:00", value: 455, score: 0.0107, flagged: true },
+      { label: "04:00", value: 485, score: 0.0145, flagged: true },
+      { label: "06:00", value: 330, score: -0.0101, flagged: false },
+      { label: "08:00", value: 310, score: -0.0138, flagged: false },
+      { label: "10:00", value: 190, score: -0.0541, flagged: false },
+      { label: "12:00", value: 245, score: -0.0425, flagged: false },
+      { label: "14:00", value: 410, score: 0.0019, flagged: true },
+      { label: "16:00", value: 140, score: -0.0830, flagged: false },
+      { label: "18:00", value: 185, score: -0.0639, flagged: false },
+      { label: "20:00", value: 380, score: -0.0037, flagged: false },
+      { label: "09:00 D2", value: 685, score: 0.0526, flagged: true }
+    ];
+
+    let activeSeries = monthlySeries;
+    let plottedNodes = [];
+
+    // Smooth KPI Counter Animation
+    function runCounters() {
+      document.querySelectorAll(".counter").forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const decimals = parseInt(el.dataset.decimals || "0", 10);
+        const start = performance.now();
+        const duration = 950;
+
+        function step(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const cur = target * ease;
+          el.textContent = decimals > 0 ? cur.toFixed(decimals) : Math.round(cur).toLocaleString();
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // Render Leak Events Table
+    function renderEventsTable() {
+      const term = document.getElementById("searchBox").value.trim().toLowerCase();
+      const yearVal = document.getElementById("yearSelect").value;
+      const tbody = document.getElementById("eventsTbody");
+
+      const rows = leakRows.filter(r => {
+        const okYear = yearVal === "ALL" || String(r.year) === yearVal;
+        const okTerm =
+          !term ||
+          String(r.leak_id).toLowerCase().includes(term) ||
+          String(r.location_id).toLowerCase().includes(term) ||
+          String(r.source_file).toLowerCase().includes(term);
+        return okYear && okTerm;
+      });
+
+      tbody.innerHTML = rows
+        .map(
+          r => `<tr>
+            <td>${r.year}</td>
+            <td><span class="id-pill ${String(r.year) === "2019" ? "y2019" : ""}">${r.leak_id}</span></td>
+            <td>${r.location_id}</td>
+            <td>${r.start_time}</td>
+            <td>${r.end_time}</td>
+            <td>${r.source_file}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    // Smooth Bezier Wave Chart
+    const chartCanvas = document.getElementById("anomalyChart");
+    const ctx = chartCanvas.getContext("2d");
+    const chartTooltip = document.getElementById("chartTooltip");
+
+    function drawSmoothChart() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = chartCanvas.getBoundingClientRect();
+      chartCanvas.width = rect.width * dpr;
+      chartCanvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 22, right: 18, bottom: 30, left: 42 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const maxVal = 1000;
+      const minVal = 0;
+
+      // Subtle horizontal gridlines
+      ctx.strokeStyle = "rgba(148, 175, 212, 0.1)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = pad.top + (plotH * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+
+        const tickLabel = Math.round(maxVal - ((maxVal - minVal) * i) / 5);
+        ctx.fillStyle = "#8fa3bf";
+        ctx.font = "10.5px sans-serif";
+        ctx.fillText(String(tickLabel), 8, y + 3.5);
+      }
+
+      plottedNodes = activeSeries.map((pt, idx) => {
+        const x = pad.left + (idx / Math.max(activeSeries.length - 1, 1)) * plotW;
+        const clamped = Math.max(minVal, Math.min(maxVal, pt.value));
+        const y = pad.top + ((maxVal - clamped) / (maxVal - minVal)) * plotH;
+        return { x, y, ...pt };
+      });
+
+      if (plottedNodes.length < 2) return;
+
+      // Build smooth cubic curve path
+      function traceCurve() {
+        ctx.beginPath();
+        ctx.moveTo(plottedNodes[0].x, plottedNodes[0].y);
+        for (let i = 0; i < plottedNodes.length - 1; i++) {
+          const p0 = plottedNodes[i];
+          const p1 = plottedNodes[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+        }
+      }
+
+      // Soft teal area gradient
+      const areaGrad = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
+      areaGrad.addColorStop(0, "rgba(87, 199, 212, 0.32)");
+      areaGrad.addColorStop(1, "rgba(87, 199, 212, 0.0)");
+
+      traceCurve();
+      ctx.lineTo(plottedNodes[plottedNodes.length - 1].x, h - pad.bottom);
+      ctx.lineTo(plottedNodes[0].x, h - pad.bottom);
+      ctx.closePath();
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+
+      // Stroke line
+      traceCurve();
+      ctx.strokeStyle = "#57c7d4";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // X-axis labels & Soft Rose peak dots
+      plottedNodes.forEach((node, idx) => {
+        if (idx % Math.ceil(plottedNodes.length / 12) === 0) {
+          ctx.fillStyle = "#8fa3bf";
+          ctx.font = "10.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(node.label, node.x, h - 10);
+        }
+
+        if (node.flagged) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(240, 125, 140, 0.22)";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 4.3, 0, Math.PI * 2);
+          ctx.fillStyle = "#f07d8c";
+          ctx.fill();
+        }
+      });
+    }
+
+    chartCanvas.addEventListener("mousemove", e => {
+      const rect = chartCanvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      let closest = null;
+      let minDist = Infinity;
+
+      plottedNodes.forEach(node => {
+        const d = Math.abs(node.x - mouseX);
+        if (d < minDist) {
+          minDist = d;
+          closest = node;
+        }
+      });
+
+      if (closest && minDist < 32) {
+        chartTooltip.style.opacity = "1";
+        chartTooltip.style.left = `${Math.min(closest.x + 12, rect.width - 165)}px`;
+        chartTooltip.style.top = `${Math.max(closest.y - 42, 10)}px`;
+        chartTooltip.innerHTML = `
+          <div style="font-weight:600; color:${closest.flagged ? "#f07d8c" : "#57c7d4"}">
+            ${closest.label} &middot; ${closest.flagged ? "Anomaly Peak" : "Nominal"}
+          </div>
+          <div style="color:#8fa3bf; margin-top:2px;">
+            Flagged Index: ${closest.value} &middot; Score: ${closest.score.toFixed(4)}
+          </div>
+        `;
+      } else {
+        chartTooltip.style.opacity = "0";
+      }
+    });
+
+    chartCanvas.addEventListener("mouseleave", () => {
+      chartTooltip.style.opacity = "0";
+    });
+
+    // Interactive Controls
+    document.getElementById("legendToggleBtn").addEventListener("click", function () {
+      const legend = document.getElementById("schematicLegend");
+      legend.classList.toggle("hidden");
+      this.classList.toggle("active-btn");
+    });
+
+    let leakHighlighted = true;
+    document.getElementById("toggleAlertBtn").addEventListener("click", function () {
+      leakHighlighted = !leakHighlighted;
+      const pill = document.getElementById("healthPill");
+      const text = document.getElementById("healthText");
+      const hotspot = document.getElementById("dmaHotspotGroup");
+      const pipe = document.getElementById("dmaPipeFlow");
+
+      if (leakHighlighted) {
+        pill.classList.remove("alert-mode");
+        text.textContent = "Network Health: 92% · Stable";
+        hotspot.style.display = "inline";
+        pipe.setAttribute("class", "pipe-alert");
+        this.textContent = "Highlight DMA-C Leak";
+      } else {
+        pill.classList.add("alert-mode");
+        text.textContent = "DMA-C Isolated · Monitoring";
+        hotspot.style.display = "none";
+        pipe.setAttribute("class", "pipe-water");
+        this.textContent = "Show DMA-C Leak";
+      }
+    });
+
+    document.getElementById("viewMonthlyBtn").addEventListener("click", function () {
+      activeSeries = monthlySeries;
+      this.classList.add("active-btn");
+      document.getElementById("viewHourlyBtn").classList.remove("active-btn");
+      drawSmoothChart();
+    });
+
+    document.getElementById("viewHourlyBtn").addEventListener("click", function () {
+      activeSeries = hourlySampleSeries;
+      this.classList.add("active-btn");
+      document.getElementById("viewMonthlyBtn").classList.remove("active-btn");
+      drawSmoothChart();
+    });
+
+    // CSV File Upload Support for Real Pipeline Outputs
+    function parseCSV(raw) {
+      const lines = raw.trim().split(/\r?\n/);
+      const headers = lines[0].split(",").map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const parts = line.split(",");
+        const row = {};
+        headers.forEach((h, i) => (row[h] = (parts[i] || "").trim()));
+        return row;
+      });
+    }
+
+    document.getElementById("leaksFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const parsed = parseCSV(ev.target.result);
+        if (parsed.length) {
+          leakRows = parsed;
+          document.getElementById("leakCounter").textContent = parsed.length.toLocaleString();
+          renderEventsTable();
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("predsFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const parsed = parseCSV(ev.target.result);
+        if (parsed.length) {
+          const buckets = 12;
+          const chunkSize = Math.max(1, Math.floor(parsed.length / buckets));
+          const aggregated = [];
+          for (let i = 0; i < buckets; i++) {
+            const slice = parsed.slice(i * chunkSize, (i + 1) * chunkSize);
+            if (!slice.length) continue;
+            const flags = slice.reduce((s, r) => s + (parseInt(r.predicted_leak || "0", 10) === 1 ? 1 : 0), 0);
+            const avgScore = slice.reduce((s, r) => s + parseFloat(r.anomaly_score || "0"), 0) / slice.length;
+            aggregated.push({
+              label: (slice[0].timestamp || `B${i + 1}`).slice(5, 10),
+              value: Math.min(980, flags * 1.4),
+              score: avgScore,
+              flagged: flags > slice.length * 0.55
+            });
+          }
+          if (aggregated.length >= 2) {
+            activeSeries = aggregated;
+            const totalFlags = parsed.reduce((s, r) => s + (parseInt(r.predicted_leak || "0", 10) === 1 ? 1 : 0), 0);
+            document.getElementById("flaggedCounter").textContent = totalFlags.toLocaleString();
+            drawSmoothChart();
+          }
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("searchBox").addEventListener("input", renderEventsTable);
+    document.getElementById("yearSelect").addEventListener("change", renderEventsTable);
+    window.addEventListener("resize", drawSmoothChart);
+
+    runCounters();
+    renderEventsTable();
+    drawSmoothChart();
+  </script>
+</body>
+</html>

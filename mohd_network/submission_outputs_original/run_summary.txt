@@ -1,0 +1,9 @@
+MOHD_NETWORK PIPELINE RUN SUMMARY
+================================
+Dataset folder : C:\Users\Lenovo\Downloads\project_root\data
+Output folder  : C:\Users\Lenovo\Downloads\project_root\mohd_network\submission_outputs
+Junctions=782, Pipes=905, Reservoirs=2, Tanks=1, Pumps=1, Valves=3
+Unified leak rows : 14
+2018 hourly rows  : 8760 | 2019 hourly rows : 8760
+Flagged 2019 hours: 4792 / 8760
+2019 Metrics      -> Precision=1.0000, Recall=0.5470, F1=0.7072
